@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SistemPOS — Aplikasi Kasir & Manajemen Toko</title>
+  <meta name="description" content="Sistem Point of Sale (POS) lengkap untuk manajemen toko, kasir, inventori, laporan, dan pelanggan.">
+  <meta name="theme-color" content="#0a0e1a">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/print.css">
+
+  <style>
+    /* Shake animation for login error */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%       { transform: translateX(-8px); }
+      40%       { transform: translateX(8px); }
+      60%       { transform: translateX(-5px); }
+      80%       { transform: translateX(5px); }
+    }
+
+    /* Login background particles */
+    .login-bg {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .login-bg-circle {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.12;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .login-bg-circle:nth-child(1) {
+      width: 400px; height: 400px;
+      background: #3b82f6;
+      top: -100px; left: -100px;
+      animation-delay: 0s;
+    }
+
+    .login-bg-circle:nth-child(2) {
+      width: 350px; height: 350px;
+      background: #8b5cf6;
+      bottom: -100px; right: -50px;
+      animation-delay: -3s;
+    }
+
+    .login-bg-circle:nth-child(3) {
+      width: 250px; height: 250px;
+      background: #06b6d4;
+      top: 40%; right: 20%;
+      animation-delay: -6s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%       { transform: translateY(-30px) scale(1.05); }
+    }
+
+    /* Demo credentials helper */
+    .demo-creds {
+      margin-top: 1.5rem;
+      padding: 0.875rem;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      font-size: 0.72rem;
+    }
+
+    .demo-creds-title {
+      color: #64748b;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 0.65rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .demo-cred-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.3rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      color: #94a3b8;
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 0.3rem 0.5rem;
+      transition: background 0.15s;
+    }
+
+    .demo-cred-row:hover { background: rgba(255,255,255,0.05); }
+    .demo-cred-row:last-child { border-bottom: none; }
+    .demo-cred-row .role { color: #60a5fa; font-weight: 600; }
+    .demo-cred-row .creds { font-family: 'Courier New', monospace; color: #6ee7b7; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════════════════════════ -->
+<div id="login-screen">
+  <!-- Animated background -->
+  <div class="login-bg">
+    <div class="login-bg-circle"></div>
+    <div class="login-bg-circle"></div>
+    <div class="login-bg-circle"></div>
+  </div>
+
+  <div class="login-card animate-scale" style="position:relative; z-index:1;">
+    <!-- Logo -->
+    <div class="login-logo">
+      <div class="login-logo-icon">🛒</div>
+      <h1 class="login-title">SistemPOS</h1>
+      <p class="login-sub">Platform Kasir & Manajemen Toko</p>
+    </div>
+
+    <!-- Form -->
+    <form id="login-form" onsubmit="App.handleLogin(event)">
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="form-label">Username</label>
+        <input
+          type="text"
+          class="form-control"
+          id="login-username"
+          placeholder="Masukkan username"
+          autocomplete="username"
+          autofocus
+          style="font-size: 0.9rem; padding: 0.75rem 1rem;"
+        >
+      </div>
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label class="form-label">Password</label>
+        <input
+          type="password"
+          class="form-control"
+          id="login-password"
+          placeholder="Masukkan password"
+          autocomplete="current-password"
+          style="font-size: 0.9rem; padding: 0.75rem 1rem;"
+        >
+      </div>
+
+      <!-- Error message -->
+      <div id="login-error" style="color: #f87171; font-size: 0.8rem; margin-bottom: 0.75rem; min-height: 1.2rem; text-align: center;"></div>
+
+      <button type="submit" id="login-btn" class="btn btn-primary w-full btn-xl" style="font-size: 0.95rem;">
+        🔐 Masuk
+      </button>
+    </form>
+
+    <!-- Demo credentials -->
+    <div class="demo-creds">
+      <div class="demo-creds-title">👤 Akun Demo — Klik untuk mengisi otomatis</div>
+      <div class="demo-cred-row" onclick="App.fillDemo('admin','admin123')">
+        <span class="role">Admin</span>
+        <span class="creds">admin / admin123</span>
+      </div>
+      <div class="demo-cred-row" onclick="App.fillDemo('kasir','kasir123')">
+        <span class="role">Kasir</span>
+        <span class="creds">kasir / kasir123</span>
+      </div>
+      <div class="demo-cred-row" onclick="App.fillDemo('owner','owner123')">
+        <span class="role">Owner</span>
+        <span class="creds">owner / owner123</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     MAIN APP (hidden until logged in)
+══════════════════════════════════════════════════════════ -->
+<div id="main-app" class="hidden" style="display:flex; width:100%; min-height:100vh;">
+
+  <!-- ── SIDEBAR ── -->
+  <aside id="sidebar">
+    <!-- Brand -->
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">🛒</div>
+      <div class="sidebar-brand-text">
+        <div class="sidebar-brand-title" id="sidebar-store-name">TokoKu</div>
+        <div class="sidebar-brand-sub">SistemPOS v1.0</div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <!-- Built dynamically by app.js -->
+    </nav>
+
+    <!-- User Info -->
+    <div class="sidebar-footer">
+      <div class="sidebar-user" onclick="App.navigate('pengaturan')">
+        <div class="user-avatar" id="sidebar-user-avatar">A</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-user-name">Loading...</div>
+          <div class="user-role" id="sidebar-user-role">-</div>
+        </div>
+        <span style="color: var(--text-muted); font-size: 0.8rem;">⚙️</span>
+      </div>
+      <button class="btn btn-ghost w-full" style="margin-top: 0.5rem; font-size: 0.8rem; color: var(--accent-red);"
+        onclick="App.logout()">
+        🚪 Keluar
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT ── -->
+  <div id="main-content">
+    <!-- Top Header -->
+    <header id="top-header">
+      <div>
+        <div class="header-title" id="header-page-title">🛒 Kasir / POS</div>
+        <div class="header-breadcrumb">SistemPOS — Dashboard</div>
+      </div>
+      <div class="header-actions">
+        <!-- Low stock notification -->
+        <div class="header-notification" onclick="App.showNotifications()" title="Notifikasi Stok">
+          <span>🔔</span>
+          <div class="notif-dot hidden" id="header-notif-dot"></div>
+        </div>
+        <!-- Quick date/time -->
+        <div style="font-size: 0.75rem; color: var(--text-muted); text-align:right; display:none;" id="header-clock">
+          <div id="clock-time" style="font-weight:700; color:var(--text-primary);"></div>
+          <div id="clock-date"></div>
+        </div>
+        <!-- Current user badge -->
+        <div style="display:flex; align-items:center; gap:0.5rem; padding: 0.4rem 0.875rem; background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius-full); cursor:pointer;"
+          onclick="App.navigate('pengaturan')">
+          <div style="width:26px; height:26px; border-radius:50%; background:var(--gradient-primary); display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:700;" id="header-user-avatar">A</div>
+          <span style="font-size:0.8rem; font-weight:600; color:var(--text-primary);" id="header-user-name">Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main id="page-content" style="padding: 1.5rem;">
+      <!-- Rendered dynamically by modules -->
+    </main>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     PRINT AREA (hidden, for receipt printing)
+══════════════════════════════════════════════════════════ -->
+<div id="print-area" style="display:none;"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     TOAST NOTIFICATIONS
+══════════════════════════════════════════════════════════ -->
+<div id="toast-container"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     JAVASCRIPT — Load order matters!
+══════════════════════════════════════════════════════════ -->
+<script src="js/db.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/kasir.js"></script>
+<script src="js/inventori.js"></script>
+<script src="js/pembelian.js"></script>
+<script src="js/pelanggan.js"></script>
+<script src="js/laporan.js"></script>
+<script src="js/pengguna.js"></script>
+<script src="js/pengaturan.js"></script>
+<script src="js/app.js"></script>
+
+<script>
+  // ── Extra App helpers ──────────────────────────────────────────
+  // Demo login filler
+  App.fillDemo = function(username, password) {
+    document.getElementById('login-username').value = username;
+    document.getElementById('login-password').value = password;
+    document.getElementById('login-username').focus();
+  };
+
+  // Show notifications (delegate to App)
+  App.showNotifications = function() {
+    const lowStock = DB.getLowStockProducts();
+    if (lowStock.length === 0) {
+      App.toast('Semua stok dalam kondisi baik ✅', 'success');
+    } else {
+      App.toast(
+        `⚠️ ${lowStock.length} produk stok menipis/habis: ${lowStock.slice(0,3).map(p=>p.name).join(', ')}${lowStock.length > 3 ? '...' : ''}`,
+        'warning', 5000
+      );
+    }
+  };
+
+  // Live Clock
+  function startClock() {
+    const clockEl = document.getElementById('clock-time');
+    const dateEl  = document.getElementById('clock-date');
+    const clockWrap = document.getElementById('header-clock');
+    if (!clockEl) return;
+    if (clockWrap) clockWrap.style.display = 'block';
+    function tick() {
+      const now = new Date();
+      if (clockEl) clockEl.textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      if (dateEl)  dateEl.textContent  = now.toLocaleDateString('id-ID', { weekday: 'short', day: '2-digit', month: 'short' });
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  // Update header user info after login
+  const _origShowMain = App.showMain?.bind(App);
+  document.addEventListener('DOMContentLoaded', () => {
+    // Patch showMain to also update header user info
+    const origShowMain = App.showMain;
+    App.showMain = function() {
+      origShowMain.call(App);
+      updateHeaderUser();
+      startClock();
+    };
+  });
+
+  function updateHeaderUser() {
+    const user = Auth.currentUser();
+    if (!user) return;
+    const avatarEl = document.getElementById('header-user-avatar');
+    const nameEl   = document.getElementById('header-user-name');
+    if (avatarEl) avatarEl.textContent = user.name.charAt(0).toUpperCase();
+    if (nameEl)   nameEl.textContent   = user.name;
+  }
+</script>
+
+</body>
+</html>

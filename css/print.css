@@ -1,0 +1,170 @@
+/* ============================================
+   PRINT STYLES — STRUK / NOTA
+   ============================================ */
+@media print {
+
+  /* Hide everything except struk */
+  body>*:not(#print-area) {
+    display: none !important;
+  }
+
+  #print-area {
+    display: block !important;
+  }
+
+  body {
+    background: white !important;
+    color: black !important;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 11pt;
+    margin: 0;
+    padding: 0;
+  }
+
+  #print-area {
+    width: 80mm;
+    max-width: 80mm;
+    margin: 0 auto;
+    padding: 4mm;
+    background: white;
+    color: black;
+  }
+
+  @page {
+    size: 80mm auto;
+    margin: 4mm;
+  }
+}
+
+/* Print area — hidden from screen */
+#print-area {
+  display: none;
+  position: fixed;
+  top: -9999px;
+  left: -9999px;
+}
+
+/* Struk styles (applied in print context) */
+.struk-wrapper {
+  width: 100%;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11pt;
+  color: #000;
+  background: #fff;
+}
+
+.struk-header {
+  text-align: center;
+  margin-bottom: 8pt;
+}
+
+.struk-store-name {
+  font-size: 14pt;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.struk-store-address {
+  font-size: 9pt;
+  margin-top: 2pt;
+}
+
+.struk-store-phone {
+  font-size: 9pt;
+}
+
+.struk-divider {
+  border: none;
+  border-top: 1px dashed #000;
+  margin: 6pt 0;
+}
+
+.struk-divider-solid {
+  border: none;
+  border-top: 2px solid #000;
+  margin: 4pt 0;
+}
+
+.struk-info {
+  font-size: 9pt;
+  margin: 2pt 0;
+}
+
+.struk-info-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9pt;
+}
+
+.struk-items-header {
+  display: flex;
+  justify-content: space-between;
+  font-weight: bold;
+  font-size: 9pt;
+  margin: 4pt 0;
+}
+
+.struk-item {
+  margin: 3pt 0;
+}
+
+.struk-item-name {
+  font-size: 10pt;
+  font-weight: bold;
+}
+
+.struk-item-detail {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9pt;
+  color: #333;
+}
+
+.struk-summary {
+  margin-top: 6pt;
+}
+
+.struk-summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10pt;
+  margin: 2pt 0;
+}
+
+.struk-summary-row.total {
+  font-size: 13pt;
+  font-weight: bold;
+  border-top: 2px solid #000;
+  border-bottom: 2px solid #000;
+  padding: 3pt 0;
+  margin-top: 4pt;
+}
+
+.struk-summary-row.change {
+  font-size: 11pt;
+  font-weight: bold;
+}
+
+.struk-footer {
+  text-align: center;
+  margin-top: 10pt;
+  font-size: 9pt;
+}
+
+.struk-footer-msg {
+  font-size: 10pt;
+  font-weight: bold;
+  margin-bottom: 4pt;
+}
+
+.struk-footer-sub {
+  font-size: 8pt;
+  color: #555;
+}
+
+.struk-barcode {
+  text-align: center;
+  margin: 6pt 0;
+  font-size: 8pt;
+  letter-spacing: 3pt;
+}
